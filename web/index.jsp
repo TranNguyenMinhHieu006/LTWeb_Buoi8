@@ -1,0 +1,33 @@
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Murach's Java Servlets and JSP</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/main.css" type="text/css"/>
+</head>
+<body>
+
+<c:if test="${sqlStatement == null}">
+    <c:set var="sqlStatement" value="select * from users" />
+</c:if>
+
+<h1>The SQL Gateway</h1>
+<p>Enter <code>SELECT * FROM users</code> and click the Execute button.</p>
+
+<form action="${pageContext.request.contextPath}/emailList" method="get">
+    <input type="submit" value="Go to Email List">
+</form>
+
+<p><b>SQL statement:</b></p>
+<form action="${pageContext.request.contextPath}/sqlGateway" method="post">
+    <textarea name="sqlStatement" cols="60" rows="8"><c:out value="${sqlStatement}" /></textarea>
+    <br>
+    <input type="submit" value="Execute">
+</form>
+
+<p><b>SQL result:</b></p>
+${sqlResult}
+
+</body>
+</html>
