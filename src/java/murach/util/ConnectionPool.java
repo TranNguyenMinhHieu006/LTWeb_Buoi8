@@ -17,10 +17,13 @@ public class ConnectionPool {
 
     public Connection getConnection() {
         try {
+            Class.forName("org.postgresql.Driver");
             return DriverManager.getConnection(
                     DatabaseConfig.getJdbcUrl(),
                     DatabaseConfig.getRequiredUser(),
                     DatabaseConfig.getRequiredPassword());
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException("PostgreSQL JDBC driver is missing from the application.", e);
         } catch (SQLException e) {
             System.out.println(e);
             return null;
