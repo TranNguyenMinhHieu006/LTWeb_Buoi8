@@ -16,31 +16,15 @@ public class ConnectionPool {
     }
 
     public Connection getConnection() {
-        String user = getDatabaseSetting("DB_USER");
-        String password = getDatabaseSetting("DB_PASSWORD");
-        if (password == null) {
-            password = getDatabaseSetting("DB_PASS");
-        }
-        if (user == null || password == null) {
-            throw new IllegalStateException(
-                    "Set DB_USER and DB_PASSWORD (or DB_PASS) as JVM properties or environment variables.");
-        }
-
-        String url = getDatabaseSetting("DB_URL");
-        if (url == null) {
-            url = "jdbc:postgresql://localhost:5432/murach";
-        }
         try {
-            return DriverManager.getConnection(url, user, password);
+            return DriverManager.getConnection(
+                    DatabaseConfig.getJdbcUrl(),
+                    DatabaseConfig.getRequiredUser(),
+                    DatabaseConfig.getRequiredPassword());
         } catch (SQLException e) {
             System.out.println(e);
             return null;
         }
-    }
-
-    private String getDatabaseSetting(String name) {
-        String value = System.getProperty(name);
-        return value != null && !value.isBlank() ? value : System.getenv(name);
     }
 
     public void freeConnection(Connection c) {
