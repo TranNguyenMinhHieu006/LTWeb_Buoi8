@@ -4,8 +4,10 @@ import java.io.*;
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
+import jakarta.mail.MessagingException;
 import murach.bussiness.User;
 import murach.data.UserDB;
+import murach.util.MailUtilLocal;
 
 @WebServlet("/emailList")
 public class EmailListServlet extends HttpServlet {
@@ -37,9 +39,22 @@ public class EmailListServlet extends HttpServlet {
                         + "Please enter another email address.";
                 url = "/emailList.jsp";
             } else {
-                message = "";
-                url = "/thanks.jsp";
-                UserDB.insert(user);
+                if (UserDB.insert(user) == 0) {
+                    message = "Unable to create your account. Please try again.";
+                    url = "/emailList.jsp";
+                } else {
+                    message = "";
+                    url = "/thanks.jsp";
+
+                    String from = System.getenv("MAIL_USERNAME");
+                    String subject = "Welcome to our email list";
+                    String body = "Thanks for joining our email list.";
+                    try {
+                        MailUtilLocal.sendMail(user.getEmail(), from, subject, body, false);
+                    } catch (MessagingException | IllegalStateException e) {
+                        getServletContext().log("Account created, but the welcome email could not be sent.", e);
+                    }
+                }
             }
             request.setAttribute("user", user);
             request.setAttribute("message", message);
